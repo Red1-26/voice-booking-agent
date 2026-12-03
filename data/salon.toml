@@ -1,0 +1,82 @@
+# Le Peigne Lunaire — a FICTIONAL salon used by the demo.
+# No real business, person or address. Validated at startup by src/voice_agent/salon.py.
+
+name = "Le Peigne Lunaire"
+fictional = true
+timezone = "Europe/Paris"
+greeting = "Bonjour, vous êtes bien au Peigne Lunaire, un salon de coiffure fictif de démonstration. Je suis l'assistant vocal du salon, une intelligence artificielle. Que puis-je faire pour vous ?"
+out_of_scope_topics = ["santé", "juridique", "paiement"]
+
+[booking]
+slot_minutes = 15
+min_notice_minutes = 60
+max_days_ahead = 30
+
+[opening_hours]
+monday = []
+tuesday = [{ start = "09:30", end = "19:00" }]
+wednesday = [{ start = "09:30", end = "19:00" }]
+thursday = [{ start = "09:30", end = "20:00" }]
+friday = [{ start = "09:30", end = "20:00" }]
+saturday = [{ start = "09:00", end = "13:00" }, { start = "14:00", end = "18:00" }]
+sunday = []
+
+[[services]]
+id = "coupe-femme"
+label = "Coupe femme"
+duration_minutes = 45
+price_eur = 42
+
+[[services]]
+id = "coupe-homme"
+label = "Coupe homme"
+duration_minutes = 30
+price_eur = 26
+
+[[services]]
+id = "coupe-enfant"
+label = "Coupe enfant (moins de 12 ans)"
+duration_minutes = 30
+price_eur = 18
+
+[[services]]
+id = "barbe"
+label = "Taille de barbe"
+duration_minutes = 15
+price_eur = 14
+
+[[services]]
+id = "brushing"
+label = "Brushing"
+duration_minutes = 30
+price_eur = 28
+
+[[services]]
+id = "couleur"
+label = "Couleur"
+duration_minutes = 90
+price_eur = 62
+
+[[services]]
+id = "balayage"
+label = "Balayage"
+duration_minutes = 120
+price_eur = 95
+
+[[stylists]]
+id = "camille"
+name = "Camille"
+services = ["coupe-femme", "coupe-homme", "brushing", "couleur", "balayage"]
+days_off = ["wednesday"]
+
+[[stylists]]
+id = "yanis"
+name = "Yanis"
+services = ["coupe-homme", "barbe", "coupe-enfant"]
+days_off = ["tuesday"]
+
+[[stylists]]
+id = "ines"
+name = "Inès"
+services = ["coupe-femme", "coupe-enfant", "brushing", "couleur", "balayage"]
+days_off = ["thursday"]
