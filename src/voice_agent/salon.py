@@ -7,6 +7,7 @@ never halfway through a phone call.
 
 from __future__ import annotations
 
+import re
 import tomllib
 from datetime import time
 from enum import StrEnum
@@ -19,8 +20,13 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 DEFAULT_SALON_PATH = Path(__file__).resolve().parents[2] / "data" / "salon.toml"
 
-# The greeting must tell callers they are talking to an AI (EU AI Act, Article 50).
+# The greeting's first sentence must tell callers they are talking to an AI (EU AI Act,
+# Article 50; CLAUDE.md rule 1).
 AI_DISCLOSURE = "intelligence artificielle"
+
+# A sentence ends at . ! ? or … followed by a space. French puts a space *before* ? and !, so
+# "vous ?" does not end a sentence; "vous ? Merci" does.
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?…])\s+")
 
 _ID_PATTERN = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 
@@ -96,6 +102,11 @@ class Salon(_Frozen):
         raise KeyError(service_id)
 
 
+def first_sentence(text: str) -> str:
+    """The first sentence of ``text``, with its closing punctuation."""
+    return _SENTENCE_BREAK.split(text.strip(), maxsplit=1)[0]
+
+
 def _minutes(value: time) -> int:
     return value.hour * 60 + value.minute
 
@@ -103,8 +114,8 @@ def _minutes(value: time) -> int:
 def _check_demo_rules(salon: Salon) -> None:
     if not salon.fictional:
         raise ValueError("this demo only runs with a fictional salon")
-    if AI_DISCLOSURE not in salon.greeting.lower():
-        raise ValueError(f"the greeting must disclose the AI ('{AI_DISCLOSURE}')")
+    if AI_DISCLOSURE not in first_sentence(salon.greeting).lower():
+        raise ValueError(f"the greeting's first sentence must disclose the AI ('{AI_DISCLOSURE}')")
     try:
         ZoneInfo(salon.timezone)
     except ZoneInfoNotFoundError as error:

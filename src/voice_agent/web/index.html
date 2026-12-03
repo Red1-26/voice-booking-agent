@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Le Peigne Lunaire · assistant vocal (démonstration)</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Le Peigne Lunaire</h1>
+      <p class="subtitle">Assistant vocal d'un salon de coiffure fictif, pour une démonstration.</p>
+
+      <p class="notice">
+        Vous allez parler à une <strong>intelligence artificielle</strong>. L'appel est limité à
+        5 minutes. Ne donnez aucune information personnelle.
+      </p>
+      <p id="recording" class="alert" hidden>
+        Enregistrement activé (option --record) : l'audio de chaque appel est sauvegardé dans
+        recordings/.
+      </p>
+      <div id="budgets"></div>
+
+      <button id="call" type="button" disabled>Appeler</button>
+      <p id="status" role="status" aria-live="polite">Chargement…</p>
+      <p id="timer" aria-live="off"></p>
+      <p id="latency"></p>
+
+      <audio id="agent-voice" autoplay></audio>
+    </main>
+    <script src="/static/app.js" type="module"></script>
+  </body>
+</html>

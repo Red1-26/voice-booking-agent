@@ -6,15 +6,27 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
+    # WebRTC for Pipecat's SmallWebRTC transport. Installed on its own rather than through
+    # pipecat-ai[webrtc], which also pulls OpenCV for video the agent never uses.
+    "aiortc>=1.14,<2",
+    # Serves the call page and the WebRTC offer endpoint on 127.0.0.1.
+    "fastapi>=0.115,<1",
+    # The real-time pipeline (ADR-0001), with its Anthropic and Deepgram services. Pinned to the
+    # minor version whose API was checked against the installed source.
+    "pipecat-ai[anthropic,deepgram]~=1.17.0",
     "pydantic>=2.7",
     # reads .env into the settings without exporting it to os.environ
     "pydantic-settings>=2.16",
     # zoneinfo has no time zone database on Windows without it
     "tzdata; sys_platform == 'win32'",
+    # The ASGI server that runs the FastAPI app.
+    "uvicorn>=0.32,<1",
 ]
 
 [dependency-groups]
 dev = [
+    # FastAPI's TestClient needs it; today it only arrives through deepgram-sdk.
+    "httpx>=0.28",
     "pre-commit",
     "pyright",
     "pytest",

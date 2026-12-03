@@ -12,8 +12,15 @@ from typing import Final
 # also a Claude Code variable.
 CLAUDE_MODEL: Final = "claude-haiku-5-5"
 
-# Deepgram's EU endpoint is mandatory for every request (CLAUDE.md, rule 7).
+# Given to the Anthropic client explicitly: left out, the SDK would follow ANTHROPIC_BASE_URL and
+# could send the agent's key elsewhere.
+ANTHROPIC_API_URL: Final = "https://api.anthropic.com"
+
+# Deepgram's EU endpoint is mandatory for every request (CLAUDE.md, rule 7). Flux streams over
+# websockets: /v2/listen for speech-to-text, /v2/speak for text-to-speech.
 DEEPGRAM_EU_HOST: Final = "api.eu.deepgram.com"
+DEEPGRAM_STT_URL: Final = f"wss://{DEEPGRAM_EU_HOST}/v2/listen"
+DEEPGRAM_TTS_URL: Final = f"wss://{DEEPGRAM_EU_HOST}/v2/speak"
 
 # Flux multilingual speech-to-text, hinted to French.
 DEEPGRAM_STT_MODEL: Final = "flux-general-multi"
