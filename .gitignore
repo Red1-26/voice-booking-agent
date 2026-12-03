@@ -21,6 +21,9 @@ evals/runs/
 # Local state: the spending ledger
 var/
 
+# Per-call latency logs (no speech, but local to each machine)
+logs/
+
 # Claude Code personal settings
 .claude/settings.local.json
 

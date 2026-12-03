@@ -20,8 +20,9 @@ typecheck:
 test:
 	uv run pytest
 
+# make dev ARGS=--record saves your test calls to recordings/; ARGS=--verbose shows debug logs.
 dev:
-	@echo "Phase 1: the voice pipeline is not implemented yet."
+	uv run python -m voice_agent $(ARGS)
 
 eval:
 	@echo "Phase 3: the evaluation suite is not implemented yet."
