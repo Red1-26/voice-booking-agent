@@ -23,7 +23,7 @@ Code, comments, docs and commit messages are in **English**. Everything the agen
 | `make format` | auto-format and auto-fix |
 | `make typecheck` | `pyright`, strict mode |
 | `make test` | `pytest`, no network access |
-| `make dev` | run the agent locally (Phase 1) |
+| `make dev` | run the agent and its call page on http://127.0.0.1:7860 (`ARGS=--record`, `ARGS=--verbose`) |
 | `make eval` | run the evaluation suite (Phase 3) |
 
 ## Non-negotiable rules (legal and data) — never relax them; if a request conflicts, stop and ask
@@ -65,11 +65,15 @@ Code, comments, docs and commit messages are in **English**. Everything the agen
 - Never push to `main`: branch, PR, green CI, then merge.
 
 ## Layout
-- `src/voice_agent/` — application code (`salon.py` loads and validates the salon)
+- `src/voice_agent/` — application code (`salon.py` loads and validates the salon, `call.py` runs a
+  call, `server.py` serves the call page)
+- `src/voice_agent/web/` — the call page (HTML, CSS, JavaScript), in French
 - `tests/` — pytest
 - `data/salon.toml` — the fictional salon: services, stylists, opening hours, greeting
 - `data/prices.toml` — list prices of the paid APIs, each with its source and date
 - `var/` — local state, git-ignored (`spend.json`, the spending ledger)
+- `logs/` — local logs, git-ignored (`timings.jsonl`: per-turn stage timestamps, never speech)
+- `recordings/` — test-call audio, only with `--record`, git-ignored
 - `docs/decisions/` — ADRs
-- `prompts/` — system prompts (Phase 1)
+- `prompts/` — system prompts (`system.fr.md`), versioned like code
 - `evals/` — scenarios and reports (Phase 3)
