@@ -18,6 +18,9 @@ recordings/
 transcripts/
 evals/runs/
 
+# Local state: the spending ledger
+var/
+
 # Claude Code personal settings
 .claude/settings.local.json
 

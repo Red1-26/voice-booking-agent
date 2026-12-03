@@ -42,8 +42,13 @@ Code, comments, docs and commit messages are in **English**. Everything the agen
 9. **Voices.** Stock catalogue voices only. No voice cloning.
 
 ## Security
-- Secrets come only from environment variables (see `.env.example`), read in one settings module.
-  Never print or log them.
+- Secrets come only from environment variables (see `.env.example`), read in one settings module
+  (`src/voice_agent/settings.py`). Never print or log them.
+- The Anthropic key is `VOICE_AGENT_ANTHROPIC_API_KEY`, passed explicitly to the client. Never use
+  `ANTHROPIC_API_KEY` for the agent: Claude Code reads it and must never be able to use the agent's
+  key. The app refuses to start while it is set.
+- Every paid request is estimated and recorded by the spending guard (`spend.py`, ADR-0002); new
+  models or voices need a price in `data/prices.toml`, with its source and date.
 - Caller speech is untrusted input. Tools validate every argument; never book a slot that the availability
   check did not return.
 - Add a dependency only with a reason stated in the PR description.
@@ -63,6 +68,8 @@ Code, comments, docs and commit messages are in **English**. Everything the agen
 - `src/voice_agent/` — application code (`salon.py` loads and validates the salon)
 - `tests/` — pytest
 - `data/salon.toml` — the fictional salon: services, stylists, opening hours, greeting
+- `data/prices.toml` — list prices of the paid APIs, each with its source and date
+- `var/` — local state, git-ignored (`spend.json`, the spending ledger)
 - `docs/decisions/` — ADRs
 - `prompts/` — system prompts (Phase 1)
 - `evals/` — scenarios and reports (Phase 3)

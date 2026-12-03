@@ -32,6 +32,18 @@ cp .env.example .env  # then add your own keys
 make check            # lint, typecheck, test
 ```
 
+The Anthropic key goes in `VOICE_AGENT_ANTHROPIC_API_KEY`, never in `ANTHROPIC_API_KEY`: Claude Code
+reads that variable, and must never be able to use the agent's key. The app refuses to start while
+`ANTHROPIC_API_KEY` is set.
+
+## Costs
+
+Each provider has a budget, 20 US dollars by default (`ANTHROPIC_BUDGET_USD`, `DEEPGRAM_BUDGET_USD`).
+The app estimates every request's cost from the list prices in [data/prices.toml](data/prices.toml),
+each recorded with its source and date. At 80 % of a budget it warns; at 100 % it refuses new calls.
+The running totals live in `var/spend.json` (git-ignored): delete it to count from zero again.
+Every call is capped at five minutes. Details in [ADR-0002](docs/decisions/0002-spending-guard.md).
+
 ## Compliance
 
 - The agent says it is an AI in its first sentence (EU AI Act, Article 50).
