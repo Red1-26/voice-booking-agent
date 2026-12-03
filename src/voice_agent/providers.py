@@ -1,0 +1,24 @@
+"""The paid services the agent uses, pinned in one place.
+
+None of these comes from the environment: changing one is a code change, made in the same pull
+request as its price in ``data/prices.toml``.
+"""
+
+from __future__ import annotations
+
+from typing import Final
+
+# Claude Haiku 5.5, as CLAUDE.md requires. Deliberately not read from ANTHROPIC_MODEL, which is
+# also a Claude Code variable.
+CLAUDE_MODEL: Final = "claude-haiku-5-5"
+
+# Deepgram's EU endpoint is mandatory for every request (CLAUDE.md, rule 7).
+DEEPGRAM_EU_HOST: Final = "api.eu.deepgram.com"
+
+# Flux multilingual speech-to-text, hinted to French.
+DEEPGRAM_STT_MODEL: Final = "flux-general-multi"
+
+# A stock French voice from Deepgram's catalogue (no cloning, CLAUDE.md rule 9), and the price
+# list entry it is billed under.
+DEEPGRAM_TTS_VOICE: Final = "flux-chloe-fr"
+DEEPGRAM_TTS_PRICING: Final = "flux"

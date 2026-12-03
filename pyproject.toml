@@ -7,6 +7,8 @@ license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.7",
+    # reads .env into the settings without exporting it to os.environ
+    "pydantic-settings>=2.16",
     # zoneinfo has no time zone database on Windows without it
     "tzdata; sys_platform == 'win32'",
 ]
