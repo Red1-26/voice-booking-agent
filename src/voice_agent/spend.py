@@ -1,15 +1,19 @@
 """Spending guard: a running total per provider, a warning at 80 % and a hard stop at 100 %.
 
 Totals live in ``var/spend.json`` (git-ignored), so they survive restarts. They are cumulative:
-deleting the file starts counting from zero again. The guard fails closed: if the file cannot be
-read, no call starts.
+deleting the file starts counting from zero again. Every process that uses the file adds to the
+same totals. The guard fails closed: if the file cannot be read, no call starts.
 """
 
 from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Mapping
+import os
+import sys
+import time
+from collections.abc import Generator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
@@ -19,11 +23,41 @@ from typing import Any
 
 from voice_agent.settings import Settings
 
+if sys.platform == "win32":
+    import msvcrt
+
+    def _try_lock(fd: int) -> bool:
+        try:
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        except OSError:
+            return False
+        return True
+
+    def _unlock(fd: int) -> None:
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+
+else:
+    import fcntl
+
+    def _try_lock(fd: int) -> bool:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return False
+        return True
+
+    def _unlock(fd: int) -> None:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+
+
 logger = logging.getLogger(__name__)
 
 DEFAULT_LEDGER_PATH = Path("var") / "spend.json"
 WARNING_RATIO = Decimal("0.8")
 _LEDGER_VERSION = 1
+# Another process holds the lock for a few milliseconds; waiting longer means something is wrong.
+LOCK_TIMEOUT_SECONDS = 2.0
+_LOCK_RETRY_SECONDS = 0.01
 
 
 class Provider(StrEnum):
@@ -83,28 +117,72 @@ class BudgetExhaustedError(Exception):
 
 
 class SpendLedger:
-    """Running totals per provider, written to disk after every change."""
+    """Running totals per provider in one JSON file, shared by every process that uses it.
+
+    Each read and each change holds an operating-system lock on ``spend.json.lock``, next to the
+    ledger, and a change re-reads the totals before adding to it. The agent and any other process
+    using the same file (a second agent, a script) therefore add up instead of overwriting each
+    other. The operating system releases the lock if a process dies, so it cannot stay stuck.
+    """
 
     def __init__(self, path: Path = DEFAULT_LEDGER_PATH) -> None:
         self.path = path
-        self._totals = self._load()
+        # An unreadable ledger is reported now, before any call starts.
+        self.totals()
 
     def total(self, provider: Provider) -> Decimal:
-        return self._totals[provider]
+        return self.totals()[provider]
+
+    def totals(self) -> dict[Provider, Decimal]:
+        """The totals as every process has written them so far."""
+        with self._locked(writing=False):
+            return self._load()
 
     def add(self, provider: Provider, cost_usd: Decimal) -> Decimal:
         """Add a cost to a provider's total, save the ledger and return the new total."""
         if cost_usd < 0:
             raise ValueError("a cost cannot be negative")
-        self._totals[provider] += cost_usd
-        self._save()
-        return self._totals[provider]
+        with self._locked(writing=True):
+            totals = self._load()
+            totals[provider] += cost_usd
+            self._save(totals)
+        return totals[provider]
+
+    @contextmanager
+    def _locked(self, *, writing: bool) -> Generator[None]:
+        folder = self.path.parent
+        if not folder.is_dir():
+            if not writing:
+                # No folder, so no ledger: there is nothing to read and nothing to create yet.
+                yield
+                return
+            try:
+                folder.mkdir(parents=True, exist_ok=True)
+            except OSError as error:
+                raise LedgerError(f"cannot write {self.path}: {error}") from error
+        lock_path = self.path.with_name(self.path.name + ".lock")
+        try:
+            fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
+        except OSError as error:
+            raise LedgerError(f"cannot lock {self.path}: {error}") from error
+        try:
+            deadline = time.monotonic() + LOCK_TIMEOUT_SECONDS
+            while not _try_lock(fd):
+                if time.monotonic() > deadline:
+                    raise LedgerError(f"{self.path} stays locked by another process")
+                time.sleep(_LOCK_RETRY_SECONDS)
+            try:
+                yield
+            finally:
+                _unlock(fd)
+        finally:
+            os.close(fd)
 
     def _load(self) -> dict[Provider, Decimal]:
         totals = dict.fromkeys(Provider, Decimal(0))
         try:
             text = self.path.read_text(encoding="utf-8")
-        except FileNotFoundError:
+        except (FileNotFoundError, NotADirectoryError):
             return totals
         except OSError as error:
             raise LedgerError(f"cannot read {self.path}: {error}") from error
@@ -123,11 +201,11 @@ class SpendLedger:
             ) from error
         return totals
 
-    def _save(self) -> None:
+    def _save(self, totals: Mapping[Provider, Decimal]) -> None:
         document = {
             "version": _LEDGER_VERSION,
             "updated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-            "totals_usd": {provider.value: str(total) for provider, total in self._totals.items()},
+            "totals_usd": {provider.value: str(total) for provider, total in totals.items()},
         }
         # Write a temporary file, then rename it over the ledger: a crash mid-write cannot leave
         # a truncated ledger behind.

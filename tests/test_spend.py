@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
+from voice_agent import spend
 from voice_agent.settings import load_settings
 from voice_agent.spend import (
     DEFAULT_LEDGER_PATH,
@@ -43,6 +45,44 @@ def test_totals_survive_a_restart(tmp_path: Path) -> None:
     make_guard(tmp_path).record(Provider.ANTHROPIC, Decimal("0.25"))
     make_guard(tmp_path).record(Provider.ANTHROPIC, Decimal("0.5"))
     assert make_guard(tmp_path).spend(Provider.ANTHROPIC).spent_usd == Decimal("0.75")
+
+
+def test_two_processes_add_up(tmp_path: Path) -> None:
+    # Two ledgers on one file stand for two processes: the agent and a script, say.
+    first, second = SpendLedger(ledger_path(tmp_path)), SpendLedger(ledger_path(tmp_path))
+    first.add(Provider.ANTHROPIC, Decimal("0.25"))
+    second.add(Provider.ANTHROPIC, Decimal("0.5"))
+    first.add(Provider.DEEPGRAM, Decimal("0.1"))
+    assert second.totals() == {
+        Provider.ANTHROPIC: Decimal("0.75"),
+        Provider.DEEPGRAM: Decimal("0.1"),
+    }
+
+
+def test_a_budget_used_up_by_another_process_blocks_new_calls(tmp_path: Path) -> None:
+    guard = make_guard(tmp_path, deepgram="1")
+    guard.ensure_call_allowed()
+    SpendLedger(ledger_path(tmp_path)).add(Provider.DEEPGRAM, Decimal("1.5"))
+    with pytest.raises(BudgetExhaustedError):
+        guard.ensure_call_allowed()
+
+
+def test_a_ledger_locked_for_too_long_fails_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ledger = SpendLedger(ledger_path(tmp_path))
+    ledger.add(Provider.ANTHROPIC, Decimal("0.01"))
+    monkeypatch.setattr(spend, "LOCK_TIMEOUT_SECONDS", 0.05)
+    # Another holder of the lock, as a stuck process would be.
+    holder = os.open(ledger_path(tmp_path).with_name("spend.json.lock"), os.O_RDWR)
+    try:
+        assert spend._try_lock(holder)  # pyright: ignore[reportPrivateUsage]
+        with pytest.raises(LedgerError, match="locked by another process"):
+            ledger.add(Provider.ANTHROPIC, Decimal("0.01"))
+    finally:
+        spend._unlock(holder)  # pyright: ignore[reportPrivateUsage]
+        os.close(holder)
+    assert ledger.add(Provider.ANTHROPIC, Decimal("0.01")) == Decimal("0.02")
 
 
 def test_the_ledger_stores_exact_decimal_strings(tmp_path: Path) -> None:
