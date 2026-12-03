@@ -1,7 +1,7 @@
 # ADR-0001 — Use Pipecat for the real-time voice pipeline
 
-- Status: Proposed
-- Date: 2026-12-02
+- Status: Accepted
+- Date: 2026-12-03
 
 ## Context
 The agent needs a full-duplex, low-latency pipeline: audio transport (browser WebRTC first, phone through

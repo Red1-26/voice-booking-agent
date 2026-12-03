@@ -9,7 +9,7 @@ Code, comments, docs and commit messages are in **English**. Everything the agen
 
 ## Stack
 - Python ≥ 3.12, managed with **uv**. Package: `src/voice_agent/`.
-- **Pipecat** for the real-time pipeline: browser WebRTC first, Twilio phone later (ADR-0001, proposed).
+- **Pipecat** for the real-time pipeline: browser WebRTC first, Twilio phone later (ADR-0001, accepted).
 - **Deepgram** Flux STT (`flux-general-multi`, language `fr`) and Flux TTS (a French catalogue voice).
 - **Claude Haiku 5.5** (`claude-haiku-5-5`) through the Anthropic API, streaming, with tool use.
 - Pydantic for config and domain models; pytest; ruff (lint + format); pyright (strict).
