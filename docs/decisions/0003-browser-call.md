@@ -13,7 +13,7 @@ Three risks shape the design:
   a call.
 - A caller who says « mm-hmm » while the agent talks must not cut it off. A real interruption must
   stop it at once.
-- The latency figure in the README must be reproducible and must say what it measures.
+- The published latency figure must be reproducible and must say what it measures.
 
 ## Decision
 - **Transport.** The agent uses Pipecat's SmallWebRTC transport (aiortc), and a FastAPI app on
