@@ -79,6 +79,8 @@ Three risks shape the design:
   `recordings/<call id>.wav` (git-ignored).
 
 ## Consequences
+- Speech stays in the EU, on Deepgram's EU endpoint. The text of the conversation goes to
+  Anthropic's API, which documents no EU inference option; no audio is sent to Anthropic.
 - The demo works only on the machine that runs the agent. A remote browser would need a STUN or
   TURN server; the phone transport (Twilio) comes in a later phase.
 - The server-side latency leaves out the browser's jitter buffer and audio output. The listener-side
