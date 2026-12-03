@@ -28,8 +28,10 @@ name, the agent's key could end up paying for Claude Code's own work.
   usage total does not say which duration was used. Deepgram speech-to-text: the seconds of audio
   streamed. Deepgram text-to-speech: the characters sent.
 - **A ledger.** Running totals per provider in `var/spend.json` (git-ignored), rewritten atomically
-  after every request. Totals are cumulative; deleting the file starts again from zero. An
-  unreadable ledger blocks every call: the guard fails closed.
+  after every request. Each change re-reads the file under an operating-system lock, so every
+  process that uses it (the agent, a script) adds to the same totals. Totals are cumulative;
+  deleting the file starts again from zero. An unreadable ledger blocks every call: the guard
+  fails closed.
 - **Budgets.** `ANTHROPIC_BUDGET_USD` and `DEEPGRAM_BUDGET_USD`, 20 by default. At 80 % of a budget
   the app warns; at 100 % it refuses to start a call, with a message that names the budget and says
   how to raise or reset it, and a call in progress ends.
