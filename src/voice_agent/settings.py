@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=DEFAULT_ENV_FILE,
         env_file_encoding="utf-8",
-        # Variables this version does not read (an older .env, Twilio for a later phase) are fine.
+        # Variables this version does not read, such as the Twilio ones of an older .env, are fine.
         extra="ignore",
         frozen=True,
         # Never echo raw values, secrets included, in validation errors.

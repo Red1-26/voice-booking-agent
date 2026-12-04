@@ -1,4 +1,4 @@
-.PHONY: setup check lint format typecheck test dev latency eval
+.PHONY: setup check lint format typecheck test dev latency
 
 setup:
 	uv sync
@@ -27,6 +27,3 @@ dev:
 # make latency ARGS="--exclude <call id>" leaves a call out; ARGS="--call <call id>" keeps only it.
 latency:
 	uv run python -m voice_agent.latency $(ARGS)
-
-eval:
-	@echo "Phase 3: the evaluation suite is not implemented yet."
