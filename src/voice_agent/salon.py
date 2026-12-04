@@ -73,12 +73,6 @@ class TimeRange(_Frozen):
         return self
 
 
-class BookingRules(_Frozen):
-    slot_minutes: int = Field(gt=0, le=60)
-    min_notice_minutes: int = Field(ge=0)
-    max_days_ahead: int = Field(gt=0)
-
-
 class Category(StrEnum):
     """The part of the salon's price list a service appears in."""
 
@@ -128,7 +122,6 @@ class Salon(_Frozen):
     timezone: str
     greeting: str
     out_of_scope_topics: tuple[str, ...]
-    booking: BookingRules
     opening_hours: dict[Weekday, tuple[TimeRange, ...]]
     services: tuple[Service, ...] = Field(min_length=1)
     stylists: tuple[Stylist, ...] = Field(min_length=1)
@@ -170,10 +163,6 @@ def first_sentence(text: str) -> str:
     return _SENTENCE_BREAK.split(text.strip(), maxsplit=1)[0]
 
 
-def _minutes(value: time) -> int:
-    return value.hour * 60 + value.minute
-
-
 def _check_demo_rules(salon: Salon) -> None:
     if not salon.fictional:
         raise ValueError("this demo only runs with a fictional salon")
@@ -189,15 +178,11 @@ def _check_calendar(salon: Salon) -> None:
     missing = set(Weekday) - set(salon.opening_hours)
     if missing:
         raise ValueError(f"opening hours missing for: {sorted(missing)}")
-    slot = salon.booking.slot_minutes
     for day, ranges in salon.opening_hours.items():
         ordered = sorted(ranges, key=lambda opening: opening.start)
         for earlier, later in pairwise(ordered):
             if later.start < earlier.end:
                 raise ValueError(f"overlapping opening ranges on {day}")
-        for opening in ordered:
-            if _minutes(opening.start) % slot or _minutes(opening.end) % slot:
-                raise ValueError(f"opening hours on {day} are not aligned to {slot}-minute slots")
         if ordered and not salon.stylists_on(day):
             raise ValueError(f"the salon opens on {day} but no stylist works that day")
     for stylist in salon.stylists:
@@ -215,12 +200,6 @@ def _check_catalogue(salon: Salon) -> None:
     stylist_ids = [stylist.id for stylist in salon.stylists]
     if len(stylist_ids) != len(set(stylist_ids)):
         raise ValueError("stylist ids must be unique")
-    slot = salon.booking.slot_minutes
-    for service in salon.services:
-        if service.duration_minutes % slot:
-            raise ValueError(
-                f"{service.id} lasts {service.duration_minutes} min, not a multiple of {slot}"
-            )
     offered: set[str] = set()
     for stylist in salon.stylists:
         unknown = set(stylist.services) - set(service_ids)

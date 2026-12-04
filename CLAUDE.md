@@ -1,17 +1,18 @@
 # CLAUDE.md — voice-booking-agent
 
 ## What this is
-A French-speaking voice agent that books appointments for **Le Peigne Lunaire**, a *fictional* hair salon.
-It is a non-commercial portfolio demo held to production standards: measured latency, reproducible evals,
-and a GDPR / EU AI Act–aware design.
+A French-speaking voice agent that answers callers' questions for **Le Peigne Lunaire**, a *fictional* hair salon.
+It does not book appointments: the project ends after Phase 1 (ADR-0004).
+It is a non-commercial portfolio demo held to production standards: measured latency, end-to-end tests on
+synthetic audio, and a GDPR / EU AI Act–aware design.
 
 Code, comments, docs and commit messages are in **English**. Everything the agent *says* is in **French**.
 
 ## Stack
 - Python ≥ 3.12, managed with **uv**. Package: `src/voice_agent/`.
-- **Pipecat** for the real-time pipeline: browser WebRTC first, Twilio phone later (ADR-0001, accepted).
+- **Pipecat** for the real-time pipeline, in the browser over WebRTC (ADR-0001, ADR-0003).
 - **Deepgram** Flux STT (`flux-general-multi`, language `fr`) and Flux TTS (a French catalogue voice).
-- **Claude Haiku 5.5** (`claude-haiku-5-5`) through the Anthropic API, streaming, with tool use.
+- **Claude Haiku 5.5** (`claude-haiku-5-5`) through the Anthropic API, streaming.
 - Pydantic for config and domain models; pytest; ruff (lint + format); pyright (strict).
 
 ## Commands — keep the Makefile in sync with this table
@@ -25,7 +26,6 @@ Code, comments, docs and commit messages are in **English**. Everything the agen
 | `make test` | `pytest`, no network access |
 | `make dev` | run the agent and its call page on http://127.0.0.1:7860 (`ARGS=--record`, `ARGS=--verbose`) |
 | `make latency` | median latency of each stage and voice to voice, from `logs/timings.jsonl` (`ARGS="--exclude <call id>"`) |
-| `make eval` | run the evaluation suite (Phase 3) |
 
 ## Non-negotiable rules (legal and data) — never relax them; if a request conflicts, stop and ask
 1. **AI disclosure first.** The agent's first sentence says it is an AI. Never remove, delay or make it optional.
@@ -56,8 +56,8 @@ Code, comments, docs and commit messages are in **English**. Everything the agen
 
 ## Engineering standards
 - Type hints everywhere; `make check` must pass.
-- Every module has tests. Unit tests never touch the network: fake Deepgram and Twilio, replay recorded
-  LLM responses.
+- Every module has tests. Unit tests never touch the network: fake Deepgram, replay recorded LLM
+  responses.
 - Keep latency instrumentation intact: each pipeline stage emits a timestamp (end of speech, final transcript,
   first LLM token, first TTS audio, audio played).
 - Small PRs. Conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`) whose body explains *why*.
@@ -80,4 +80,3 @@ Code, comments, docs and commit messages are in **English**. Everything the agen
 - `recordings/` — test-call audio, only with `--record`, git-ignored
 - `docs/decisions/` — ADRs
 - `prompts/` — system prompts (`system.fr.md`), versioned like code
-- `evals/` — scenarios and reports (Phase 3)

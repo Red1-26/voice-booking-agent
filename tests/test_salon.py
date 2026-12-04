@@ -85,12 +85,6 @@ def test_unknown_service_is_rejected(raw: dict[str, Any]) -> None:
         Salon.model_validate(raw)
 
 
-def test_duration_must_fit_slots(raw: dict[str, Any]) -> None:
-    raw["services"][0]["duration_minutes"] = 20
-    with pytest.raises(ValidationError, match="multiple"):
-        Salon.model_validate(raw)
-
-
 def test_overlapping_opening_hours_are_rejected(raw: dict[str, Any]) -> None:
     raw["opening_hours"]["saturday"] = [
         {"start": "09:00", "end": "13:00"},

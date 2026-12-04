@@ -16,7 +16,6 @@ build/
 # Personal data never leaves your machine
 recordings/
 transcripts/
-evals/runs/
 
 # Local state: the spending ledger
 var/

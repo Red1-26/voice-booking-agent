@@ -24,11 +24,6 @@ advice = [
   "Pour une taille de barbe, laissez-la pousser quelques jours avant, pour que le coiffeur puisse dessiner les contours.",
 ]
 
-[booking]
-slot_minutes = 15
-min_notice_minutes = 60
-max_days_ahead = 30
-
 [opening_hours]
 monday = []
 tuesday = [{ start = "09:30", end = "19:00" }]
