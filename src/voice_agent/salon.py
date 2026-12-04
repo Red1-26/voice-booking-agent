@@ -1,19 +1,20 @@
 """Load and validate the fictional salon described in ``data/salon.toml``.
 
-The salon file is the single source of truth for services, stylists and opening hours.
-Validation is strict on purpose: a broken salon file must fail loudly at startup,
-never halfway through a phone call.
+The salon file is the single source of truth for everything the agent may tell a caller: services,
+stylists, opening hours, policies, advice and common questions. Validation is strict on purpose: a
+broken salon file must fail loudly at startup, never halfway through a phone call.
 """
 
 from __future__ import annotations
 
 import re
 import tomllib
+from collections.abc import Iterator
 from datetime import time
 from enum import StrEnum
 from itertools import pairwise
 from pathlib import Path
-from typing import Any
+from typing import Any, Final, cast
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -29,6 +30,22 @@ AI_DISCLOSURE = "intelligence artificielle"
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?…])\s+")
 
 _ID_PATTERN = r"^[a-z0-9]+(-[a-z0-9]+)*$"
+
+# The salon is fictional: it has no address, phone number, email or website, and the agent says so
+# when asked. These catch the usual written forms of such details, so that none slips into the
+# salon file (CLAUDE.md rule 4 also forbids real phone numbers anywhere in the repo).
+_CONTACT_DETAILS: Final = {
+    # Eight digits or more, maybe after a +, maybe split by spaces, dots or dashes.
+    "phone number": re.compile(r"\+?\d(?:[ .\-]?\d){7,}"),
+    "email address": re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+"),
+    "web address": re.compile(r"\bhttps?://|\bwww\.", re.IGNORECASE),
+    "street address": re.compile(
+        r"\b\d+(?: ?(?:bis|ter))?,? +"
+        r"(?:rue|avenue|boulevard|place|allée|impasse|chemin|quai|route)\b",
+        re.IGNORECASE,
+    ),
+    "postal code": re.compile(r"\b\d{5}\b"),
+}
 
 
 class Weekday(StrEnum):
@@ -62,18 +79,47 @@ class BookingRules(_Frozen):
     max_days_ahead: int = Field(gt=0)
 
 
+class Category(StrEnum):
+    """The part of the salon's price list a service appears in."""
+
+    WOMEN = "women"
+    MEN = "men"
+    CHILDREN = "children"
+
+
 class Service(_Frozen):
     id: str = Field(pattern=_ID_PATTERN)
+    category: Category
     label: str = Field(min_length=1)
+    description: str = Field(min_length=1)
+    # What the price covers, in the order it happens.
+    includes: tuple[str, ...] = Field(min_length=1)
     duration_minutes: int = Field(gt=0)
     price_eur: int = Field(ge=0)
 
 
 class Stylist(_Frozen):
     id: str = Field(pattern=_ID_PATTERN)
-    name: str = Field(min_length=1)
+    name: str = Field(min_length=1)  # first name only
+    specialties: tuple[str, ...] = Field(min_length=1)
     services: tuple[str, ...] = Field(min_length=1)
-    days_off: tuple[Weekday, ...] = ()
+    working_days: tuple[Weekday, ...] = Field(min_length=1)
+
+
+class Policies(_Frozen):
+    """The salon's rules, each told to callers as it is written."""
+
+    lateness: str = Field(min_length=1)
+    cancellation: str = Field(min_length=1)
+    children: str = Field(min_length=1)
+    accessibility: str = Field(min_length=1)
+
+
+class Question(_Frozen):
+    """A question callers often ask, with the salon's answer."""
+
+    question: str = Field(min_length=1)
+    answer: str = Field(min_length=1)
 
 
 class Salon(_Frozen):
@@ -86,12 +132,16 @@ class Salon(_Frozen):
     opening_hours: dict[Weekday, tuple[TimeRange, ...]]
     services: tuple[Service, ...] = Field(min_length=1)
     stylists: tuple[Stylist, ...] = Field(min_length=1)
+    policies: Policies
+    advice: tuple[str, ...] = Field(min_length=1)  # practical advice before an appointment
+    faq: tuple[Question, ...] = Field(min_length=1)
 
     @model_validator(mode="after")
     def _check_consistency(self) -> Salon:
         _check_demo_rules(self)
         _check_calendar(self)
         _check_catalogue(self)
+        _check_no_contact_details(self)
         return self
 
     def service(self, service_id: str) -> Service:
@@ -100,6 +150,19 @@ class Salon(_Frozen):
             if candidate.id == service_id:
                 return candidate
         raise KeyError(service_id)
+
+    def stylists_for(self, service: Service) -> tuple[Stylist, ...]:
+        """The stylists who offer ``service``, in the file's order."""
+        return tuple(stylist for stylist in self.stylists if service.id in stylist.services)
+
+    def stylists_on(self, day: Weekday) -> tuple[Stylist, ...]:
+        """The stylists who work on ``day``, in the file's order."""
+        return tuple(stylist for stylist in self.stylists if day in stylist.working_days)
+
+
+def find_contact_details(text: str) -> list[str]:
+    """The kinds of contact details ``text`` seems to hold (a phone number, an address...)."""
+    return [kind for kind, pattern in _CONTACT_DETAILS.items() if pattern.search(text)]
 
 
 def first_sentence(text: str) -> str:
@@ -135,8 +198,14 @@ def _check_calendar(salon: Salon) -> None:
         for opening in ordered:
             if _minutes(opening.start) % slot or _minutes(opening.end) % slot:
                 raise ValueError(f"opening hours on {day} are not aligned to {slot}-minute slots")
-        if ordered and not any(day not in stylist.days_off for stylist in salon.stylists):
+        if ordered and not salon.stylists_on(day):
             raise ValueError(f"the salon opens on {day} but no stylist works that day")
+    for stylist in salon.stylists:
+        if len(set(stylist.working_days)) != len(stylist.working_days):
+            raise ValueError(f"{stylist.id} lists a working day twice")
+        closed = [day for day in stylist.working_days if not salon.opening_hours[day]]
+        if closed:
+            raise ValueError(f"{stylist.id} works on {closed[0]}, when the salon is closed")
 
 
 def _check_catalogue(salon: Salon) -> None:
@@ -161,6 +230,28 @@ def _check_catalogue(salon: Salon) -> None:
     orphans = set(service_ids) - offered
     if orphans:
         raise ValueError(f"no stylist offers: {sorted(orphans)}")
+    for category in Category:
+        if not any(service.category is category for service in salon.services):
+            raise ValueError(f"the price list has no service for {category}")
+
+
+def _texts(value: Any, where: str = "") -> Iterator[tuple[str, str]]:
+    """Every string in ``value``, a JSON dump of the salon, with where it is."""
+    if isinstance(value, str):
+        yield where, value
+    elif isinstance(value, dict):
+        for key, item in cast(dict[str, Any], value).items():
+            yield from _texts(item, f"{where}.{key}" if where else key)
+    elif isinstance(value, list):
+        for index, item in enumerate(cast(list[Any], value)):
+            yield from _texts(item, f"{where}[{index}]")
+
+
+def _check_no_contact_details(salon: Salon) -> None:
+    for where, text in _texts(salon.model_dump(mode="json")):
+        found = find_contact_details(text)
+        if found:
+            raise ValueError(f"{where} seems to hold a {found[0]}, but the salon is fictional")
 
 
 def read_salon_file(path: Path = DEFAULT_SALON_PATH) -> dict[str, Any]:

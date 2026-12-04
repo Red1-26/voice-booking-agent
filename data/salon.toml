@@ -1,5 +1,11 @@
 # Le Peigne Lunaire — a FICTIONAL salon used by the demo.
 # No real business, person or address. Validated at startup by src/voice_agent/salon.py.
+#
+# This file is everything the agent knows about the salon: src/voice_agent/prompt.py writes all of
+# it into the system prompt, and the agent answers from it alone. Its French text may be read out
+# to callers, so write it as plain spoken French, without abbreviations or symbols.
+# Being fictional, the salon has no address, phone number, email or website: the loader refuses
+# anything that looks like one, anywhere in this file.
 
 name = "Le Peigne Lunaire"
 fictional = true
@@ -8,6 +14,15 @@ timezone = "Europe/Paris"
 # talking to an AI (CLAUDE.md rule 1): src/voice_agent/salon.py refuses the file otherwise.
 greeting = "Bonjour, vous parlez à une intelligence artificielle, l'assistant vocal du Peigne Lunaire, un salon de coiffure fictif. Que puis-je faire pour vous ?"
 out_of_scope_topics = ["santé", "juridique", "paiement"]
+# Practical advice before an appointment. (Up here because a key written after a [table] header
+# would belong to that table.)
+advice = [
+  "Arrivez cinq minutes avant l'heure du rendez-vous.",
+  "Pour une couleur, des mèches ou un balayage, venez avec des cheveux lavés la veille plutôt que le jour même, et si vous le souhaitez avec une photo de la teinte qui vous plaît.",
+  "Avant une première coloration au salon, qu'il s'agisse d'une couleur, de mèches ou d'un balayage, un test de tolérance se fait 48 heures avant le rendez-vous.",
+  "Pour une coiffure de soirée, venez avec des cheveux propres et secs, et une photo de la coiffure souhaitée. Pour un mariage, un essai quelques semaines avant est conseillé.",
+  "Pour une taille de barbe, laissez-la pousser quelques jours avant, pour que le coiffeur puisse dessiner les contours.",
+]
 
 [booking]
 slot_minutes = 15
@@ -23,62 +38,189 @@ friday = [{ start = "09:30", end = "20:00" }]
 saturday = [{ start = "09:00", end = "13:00" }, { start = "14:00", end = "18:00" }]
 sunday = []
 
+# The price list. category is the part of it a service appears in (women, men or children); anyone
+# may book any service. includes is what the price covers, in the order it happens.
+
 [[services]]
 id = "coupe-femme"
+category = "women"
 label = "Coupe femme"
+description = "Une coupe sur cheveux courts, mi-longs ou longs, pensée avec vous."
+includes = ["diagnostic", "shampooing", "coupe", "brushing"]
 duration_minutes = 45
 price_eur = 42
 
 [[services]]
-id = "coupe-homme"
-label = "Coupe homme"
-duration_minutes = 30
-price_eur = 26
-
-[[services]]
-id = "coupe-enfant"
-label = "Coupe enfant (moins de 12 ans)"
-duration_minutes = 30
-price_eur = 18
-
-[[services]]
-id = "barbe"
-label = "Taille de barbe"
-duration_minutes = 15
-price_eur = 14
-
-[[services]]
 id = "brushing"
+category = "women"
 label = "Brushing"
+description = "Une mise en forme lisse, bouffante ou ondulée au sèche-cheveux, sans coupe."
+includes = ["shampooing", "brushing"]
 duration_minutes = 30
 price_eur = 28
 
 [[services]]
 id = "couleur"
+category = "women"
 label = "Couleur"
+description = "Une coloration des racines ou de toute la chevelure, pour couvrir les cheveux blancs ou changer de teinte."
+includes = ["choix de la teinte", "couleur", "shampooing", "soin après couleur", "brushing"]
 duration_minutes = 90
 price_eur = 62
 
 [[services]]
+id = "meches"
+category = "women"
+label = "Mèches"
+description = "Des mèches fines posées en papillotes, pour éclaircir et donner de la lumière."
+includes = ["diagnostic", "mèches", "shampooing", "soin", "brushing"]
+duration_minutes = 120
+price_eur = 85
+
+[[services]]
 id = "balayage"
+category = "women"
 label = "Balayage"
+description = "Un éclaircissement peint à main levée, pour un effet soleil naturel et une repousse discrète."
+includes = ["diagnostic", "balayage", "patine pour ajuster le reflet", "shampooing", "soin", "brushing"]
 duration_minutes = 120
 price_eur = 95
+
+[[services]]
+id = "soin-profond"
+category = "women"
+label = "Soin profond"
+description = "Un masque choisi selon votre type de cheveux, pour nourrir des cheveux secs ou abîmés."
+includes = ["diagnostic", "shampooing", "masque", "massage du cuir chevelu", "séchage"]
+duration_minutes = 30
+price_eur = 25
+
+[[services]]
+id = "coiffure-soiree"
+category = "women"
+label = "Coiffure de soirée"
+description = "Un chignon, des tresses ou des ondulations pour un mariage, une soirée ou une cérémonie."
+includes = ["échange sur la coiffure souhaitée", "coiffage", "fixation"]
+duration_minutes = 60
+price_eur = 55
+
+[[services]]
+id = "coupe-homme"
+category = "men"
+label = "Coupe homme"
+description = "Une coupe aux ciseaux ou à la tondeuse, classique ou dégradée."
+includes = ["shampooing", "coupe", "coiffage"]
+duration_minutes = 30
+price_eur = 26
+
+[[services]]
+id = "barbe"
+category = "men"
+label = "Taille de barbe"
+description = "La taille et les contours de la barbe, à la tondeuse et au rasoir."
+includes = ["taille", "contours au rasoir", "huile pour la barbe"]
+duration_minutes = 15
+price_eur = 14
+
+[[services]]
+id = "coupe-barbe"
+category = "men"
+label = "Coupe et barbe"
+description = "La coupe homme et la taille de barbe, en un seul rendez-vous."
+includes = ["shampooing", "coupe", "taille et contours de la barbe", "coiffage"]
+duration_minutes = 45
+price_eur = 36
+
+[[services]]
+id = "coupe-enfant"
+category = "children"
+label = "Coupe enfant (moins de 12 ans)"
+description = "Une coupe simple et rapide, dans le calme, pour les enfants de moins de 12 ans."
+includes = ["shampooing", "coupe", "coiffage"]
+duration_minutes = 30
+price_eur = 18
+
+[[services]]
+id = "coupe-junior"
+category = "children"
+label = "Coupe junior (12 à 16 ans)"
+description = "Une coupe pour les adolescents de 12 à 16 ans."
+includes = ["shampooing", "coupe", "coiffage"]
+duration_minutes = 30
+price_eur = 22
+
+[[services]]
+id = "coiffure-fete-enfant"
+category = "children"
+label = "Coiffure de fête enfant"
+description = "Des tresses, des nattes ou un petit chignon pour une fête, un mariage ou une cérémonie."
+includes = ["coiffage", "fixation"]
+duration_minutes = 30
+price_eur = 20
+
+# The stylists, by first name only. working_days must be days the salon opens.
 
 [[stylists]]
 id = "camille"
 name = "Camille"
-services = ["coupe-femme", "coupe-homme", "brushing", "couleur", "balayage"]
-days_off = ["wednesday"]
+specialties = ["couleur", "balayage", "coupes courtes"]
+services = ["coupe-femme", "coupe-homme", "brushing", "couleur", "meches", "balayage", "soin-profond"]
+working_days = ["tuesday", "thursday", "friday", "saturday"]
 
 [[stylists]]
 id = "yanis"
 name = "Yanis"
-services = ["coupe-homme", "barbe", "coupe-enfant"]
-days_off = ["tuesday"]
+specialties = ["dégradés", "barbe au rasoir", "coupes enfant"]
+services = ["coupe-homme", "barbe", "coupe-barbe", "coupe-enfant", "coupe-junior"]
+working_days = ["wednesday", "thursday", "friday", "saturday"]
 
 [[stylists]]
 id = "ines"
 name = "Inès"
-services = ["coupe-femme", "coupe-enfant", "brushing", "couleur", "balayage"]
-days_off = ["thursday"]
+specialties = ["cheveux bouclés et frisés", "coiffures de soirée et de mariage", "soins"]
+services = [
+  "coupe-femme",
+  "brushing",
+  "couleur",
+  "meches",
+  "balayage",
+  "soin-profond",
+  "coiffure-soiree",
+  "coupe-enfant",
+  "coupe-junior",
+  "coiffure-fete-enfant",
+]
+working_days = ["tuesday", "wednesday", "friday", "saturday"]
+
+# The salon's rules, told to callers as they are written.
+[policies]
+lateness = "Au-delà de 15 minutes de retard, la prestation peut être raccourcie ou reportée, pour ne pas faire attendre les clients suivants."
+cancellation = "Un rendez-vous peut être annulé ou déplacé sans frais jusqu'à 24 heures avant. Plus tard, prévenez le salon dès que possible pour libérer la place."
+children = "Les enfants de moins de 12 ans viennent avec un adulte, qui reste pendant la coupe. Un rehausseur et quelques livres attendent les plus petits. La coupe junior s'adresse aux 12 à 16 ans ; à partir de 17 ans, ce sont les prestations adultes."
+accessibility = "Le salon est de plain-pied et accessible en fauteuil roulant, avec un bac à shampooing réglable en hauteur. Les chiens d'assistance sont les bienvenus."
+
+# Questions callers often ask, with the salon's answer.
+
+[[faq]]
+question = "Faut-il prendre rendez-vous ?"
+answer = "Oui, le salon travaille sur rendez-vous. Sans rendez-vous, on vous prend seulement si un coiffeur est libre à ce moment-là."
+
+[[faq]]
+question = "Les prix changent-ils selon la longueur des cheveux ?"
+answer = "Non, les prix sont les mêmes pour des cheveux courts, mi-longs ou longs."
+
+[[faq]]
+question = "Un homme peut-il prendre une prestation de la partie femme, ou l'inverse ?"
+answer = "Oui, toutes les prestations sont ouvertes à tous : les parties femme, homme et enfant servent seulement à présenter les tarifs."
+
+[[faq]]
+question = "Peut-on venir à plusieurs, par exemple en famille ?"
+answer = "Oui, avec un rendez-vous par personne, à la suite, ou en même temps quand plusieurs coiffeurs sont là."
+
+[[faq]]
+question = "Le salon est-il ouvert les jours fériés ?"
+answer = "Non, le salon est fermé les jours fériés."
+
+[[faq]]
+question = "Faites-vous les extensions, le lissage ou la permanente ?"
+answer = "Non, le salon propose seulement les prestations de sa liste."
