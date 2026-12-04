@@ -22,9 +22,9 @@ from pipecat.frames.frames import (
 from pipecat.observers.base_observer import FramePushed
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 
+from voice_agent.stages import STAGES
 from voice_agent.startup import DEFAULT_TIMINGS_PATH
 from voice_agent.timing import (
-    STAGES,
     JsonLinesLog,
     TimingObserver,
     TurnTimer,

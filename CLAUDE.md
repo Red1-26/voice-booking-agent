@@ -24,6 +24,7 @@ Code, comments, docs and commit messages are in **English**. Everything the agen
 | `make typecheck` | `pyright`, strict mode |
 | `make test` | `pytest`, no network access |
 | `make dev` | run the agent and its call page on http://127.0.0.1:7860 (`ARGS=--record`, `ARGS=--verbose`) |
+| `make latency` | median latency of each stage and voice to voice, from `logs/timings.jsonl` (`ARGS="--exclude <call id>"`) |
 | `make eval` | run the evaluation suite (Phase 3) |
 
 ## Non-negotiable rules (legal and data) — never relax them; if a request conflicts, stop and ask

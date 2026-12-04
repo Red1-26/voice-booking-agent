@@ -46,8 +46,8 @@ from voice_agent.providers import (
     DEEPGRAM_TTS_PRICING,
 )
 from voice_agent.spend import BudgetExhaustedError, Provider, SpendLedger
+from voice_agent.stages import STAGES
 from voice_agent.startup import CallSetup, load_call_setup
-from voice_agent.timing import STAGES
 
 pytestmark = pytest.mark.e2e
 
