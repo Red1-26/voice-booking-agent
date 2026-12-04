@@ -1,0 +1,23 @@
+{
+  "source": "Claude's replies to the caller lines during the live test call of 2026-12-03 (claude-haiku-5-5, system prompt version 6b16b270a678): texts and token counts taken from that call's debug log. The tests stream them back in the Messages API streaming format.",
+  "replies": [
+    {
+      "question": "Bonjour, quels sont vos horaires le samedi ?",
+      "text": "Le samedi, le salon est ouvert de 9 h à 13 h, puis de 14 h à 18 h.",
+      "input_tokens": 1438,
+      "output_tokens": 40
+    },
+    {
+      "question": "Quelles prestations proposez-vous, et à quels prix ?",
+      "text": "Nous proposons plusieurs prestations : coupe femme à 42 euros, coupe homme à 26 euros, coupe enfant de moins de 12 ans à 18 euros, taille de barbe à 14 euros, brushing à 28 euros, couleur à 62 euros et balayage à 95 euros. Souhaitez-vous des précisions sur l'une d'elles ?",
+      "input_tokens": 1502,
+      "output_tokens": 130
+    },
+    {
+      "question": "Attendez, une autre question : vous êtes ouverts le dimanche ?",
+      "text": "Non, le salon est fermé le dimanche. Il est ouvert du mardi au samedi.",
+      "input_tokens": 1660,
+      "output_tokens": 34
+    }
+  ]
+}
