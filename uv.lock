@@ -2040,7 +2040,7 @@ wheels = [
 
 [[package]]
 name = "voice-booking-agent"
-version = "0.1.0"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiortc" },
