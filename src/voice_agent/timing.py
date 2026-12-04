@@ -24,7 +24,6 @@ import time
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Final
 
 from pipecat.clocks.base_clock import BaseClock
 from pipecat.frames.frames import (
@@ -40,7 +39,7 @@ from pipecat.frames.frames import (
 from pipecat.observers.base_observer import BaseObserver, FramePushed
 from pipecat.processors.frame_processor import FrameDirection
 
-STAGES: Final = ("end_of_speech", "final_transcript", "first_token", "first_audio", "audio_played")
+from voice_agent.stages import STAGES
 
 _NANOSECONDS = 1_000_000_000
 
