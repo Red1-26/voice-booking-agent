@@ -71,7 +71,9 @@ Code, comments, docs and commit messages are in **English**. Everything the agen
 - `src/voice_agent/web/` — the call page (HTML, CSS, JavaScript), in French
 - `tests/` — pytest; `tests/fixtures/` holds the end-to-end tests' synthetic caller lines and
   recorded Claude replies (each set with its source)
-- `data/salon.toml` — the fictional salon: services, stylists, opening hours, greeting
+- `data/salon.toml` — the fictional salon, and all the agent knows about it (services, stylists,
+  hours, policies, advice, FAQ, greeting): the system prompt is generated from it. No address or
+  phone number
 - `data/prices.toml` — list prices of the paid APIs, each with its source and date
 - `var/` — local state, git-ignored (`spend.json`, the spending ledger)
 - `logs/` — local logs, git-ignored (`timings.jsonl`: per-turn stage timestamps, never speech)
