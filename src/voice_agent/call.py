@@ -20,7 +20,7 @@ import wave
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Final, Protocol, cast
+from typing import TYPE_CHECKING, Any, Final, Protocol, cast
 
 from anthropic import AsyncAnthropic
 from pipecat.audio.vad.silero import SileroVADAnalyzer
@@ -77,6 +77,9 @@ from voice_agent.turns import (
     user_turn_strategies_params,
 )
 
+if TYPE_CHECKING:
+    import httpx2
+
 logger = logging.getLogger(__name__)
 
 # Spoken 15 seconds before the five-minute limit.
@@ -107,8 +110,17 @@ class Services:
     tts: FrameProcessor
 
 
-def create_services(settings: Settings, system_prompt: SystemPrompt) -> Services:
-    """The three paid services, each with its key passed explicitly."""
+def create_services(
+    settings: Settings,
+    system_prompt: SystemPrompt,
+    *,
+    anthropic_http_client: httpx2.AsyncClient | None = None,
+) -> Services:
+    """The three paid services, each with its key passed explicitly.
+
+    ``anthropic_http_client`` replaces the HTTP layer under the Anthropic client: the tests replay
+    recorded responses through it. The address and the key are set here either way.
+    """
     deepgram_key = settings.deepgram_api_key.get_secret_value()
     anthropic_key = settings.voice_agent_anthropic_api_key.get_secret_value()
     stt = DeepgramFluxSTTService(
@@ -122,7 +134,9 @@ def create_services(settings: Settings, system_prompt: SystemPrompt) -> Services
     llm = AnthropicLLMService(
         api_key=anthropic_key,
         # Built here so that the key can only go to Anthropic's API (see ANTHROPIC_API_URL).
-        client=AsyncAnthropic(api_key=anthropic_key, base_url=ANTHROPIC_API_URL),
+        client=AsyncAnthropic(
+            api_key=anthropic_key, base_url=ANTHROPIC_API_URL, http_client=anthropic_http_client
+        ),
         settings=AnthropicLLMService.Settings(
             model=CLAUDE_MODEL,
             system_instruction=system_prompt.text,

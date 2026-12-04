@@ -68,7 +68,8 @@ Code, comments, docs and commit messages are in **English**. Everything the agen
 - `src/voice_agent/` — application code (`salon.py` loads and validates the salon, `call.py` runs a
   call, `server.py` serves the call page)
 - `src/voice_agent/web/` — the call page (HTML, CSS, JavaScript), in French
-- `tests/` — pytest
+- `tests/` — pytest; `tests/fixtures/` holds the end-to-end tests' synthetic caller lines and
+  recorded Claude replies (each set with its source)
 - `data/salon.toml` — the fictional salon: services, stylists, opening hours, greeting
 - `data/prices.toml` — list prices of the paid APIs, each with its source and date
 - `var/` — local state, git-ignored (`spend.json`, the spending ledger)

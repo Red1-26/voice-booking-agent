@@ -1,0 +1,9 @@
+{
+  "source": "Fictional caller lines, synthesised on 2026-12-03 with flux-julien-fr, a stock French voice from Deepgram's catalogue (no real person's voice), trimmed of their silences and stored as 16 kHz mono 16-bit PCM.",
+  "lines": {
+    "q1": "Bonjour, quels sont vos horaires le samedi ?",
+    "bc": "Oui, d'accord.",
+    "q2": "Quelles prestations proposez-vous, et à quels prix ?",
+    "int": "Attendez, une autre question : vous êtes ouverts le dimanche ?"
+  }
+}
