@@ -23,7 +23,7 @@ You need Python 3.12 or later, uv, GNU Make, a browser with a microphone, and AP
 
 ## Compliance
 
-The agent says it is an AI in its first sentence, all the data is fictional, and no audio is recorded unless you start it with `make dev ARGS=--record`.
+The agent says it is an AI in its first sentence, all the data is fictional, and no audio is recorded unless you start it with `make dev ARGS=--record`. The project's legal, security and engineering rules are in [docs/project-rules.md](docs/project-rules.md).
 
 ## Limits
 

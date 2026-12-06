@@ -15,7 +15,7 @@ synthetic audio. The owner decided to finish the project there.
   works.
 - What only the later phases needed is removed: the booking rules of the salon file, the Twilio
   variables, `make eval` and the mentions of `evals/`.
-- The rules of `CLAUDE.md` stay as they are. Those written for later phases (inbound calls only,
+- The project rules ([docs/project-rules.md](../project-rules.md)) stay as they are. Those written for later phases (inbound calls only,
   masked phone numbers, tools that validate their arguments) cost nothing while no code reaches them,
   and they still hold if the project is picked up again.
 - ADR-0001 and ADR-0003 stay as written: their mentions of Twilio, tool calls and evaluations

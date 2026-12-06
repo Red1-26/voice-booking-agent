@@ -35,7 +35,7 @@ class CallSetup:
     salon: Salon
     system_prompt: SystemPrompt
     timings_path: Path
-    # Only set with --record: the developer's own test calls (CLAUDE.md, rule 3).
+    # Only set with --record: the developer's own test calls (project rules, rule 3).
     recordings_dir: Path | None
     limit: CallLimit
 
