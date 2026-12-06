@@ -8,8 +8,9 @@ The demo runs on the developer's own pay-as-you-go accounts, with a budget of 20
 provider (Anthropic and Deepgram). A bug, a call left open or a long test session must not run up a
 bill, and the app has to stop itself rather than rely on someone watching a provider dashboard.
 
-The Anthropic key also needs a name of its own. Claude Code reads `ANTHROPIC_API_KEY`: under that
-name, the agent's key could end up paying for Claude Code's own work.
+The Anthropic key also needs a name of its own. `ANTHROPIC_API_KEY` is the generic variable that
+other programs read by default: under that name, the agent's key could end up paying for their
+work.
 
 ## Decision
 - **One settings module.** `src/voice_agent/settings.py` is the only code that reads configuration
@@ -19,7 +20,7 @@ name, the agent's key could end up paying for Claude Code's own work.
   variables, never values.
 - **Pinned services.** The model (Claude Haiku 5.5), the Deepgram EU host, the speech-to-text model
   and the voice are constants in `src/voice_agent/providers.py`, not settings: changing one is a
-  code change, made together with its price. This also keeps `ANTHROPIC_MODEL`, another Claude Code
+  code change, made together with its price. This also keeps `ANTHROPIC_MODEL`, another generic
   variable, out of `.env`.
 - **Prices.** `data/prices.toml` holds pay-as-you-go list prices, without promotional credits, each
   with the page it was read from and the day it was checked.

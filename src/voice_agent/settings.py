@@ -16,8 +16,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_ENV_FILE = Path(".env")
 
-# Claude Code reads ANTHROPIC_API_KEY. Under that name the agent's key could end up paying for
-# Claude Code itself, so the app reads its key under its own name and refuses the generic one.
+# ANTHROPIC_API_KEY is the generic variable that other programs read by default. Under that name
+# the agent's key could end up paying for their work, so the app reads its key under its own name
+# and refuses the generic one.
 LEGACY_ANTHROPIC_KEY = "ANTHROPIC_API_KEY"
 
 
@@ -56,8 +57,8 @@ class Settings(BaseSettings):
         if legacy is not None and legacy.get_secret_value().strip():
             raise ValueError(
                 f"{LEGACY_ANTHROPIC_KEY} is set, in .env or in the environment. Rename it to "
-                "VOICE_AGENT_ANTHROPIC_API_KEY in .env, or unset it in your shell: Claude Code "
-                f"reads {LEGACY_ANTHROPIC_KEY} and must never be able to use the agent's key."
+                "VOICE_AGENT_ANTHROPIC_API_KEY in .env, or unset it in your shell: other programs "
+                f"read {LEGACY_ANTHROPIC_KEY}, and none of them may use the agent's key."
             )
         keys = {
             "VOICE_AGENT_ANTHROPIC_API_KEY": self.voice_agent_anthropic_api_key,
