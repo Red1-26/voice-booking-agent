@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Final
 
 # Claude Haiku 5.5, as the project rules require. Deliberately not read from ANTHROPIC_MODEL,
-# which is also a Claude Code variable.
+# a generic variable that other programs read too.
 CLAUDE_MODEL: Final = "claude-haiku-5-5"
 
 # Given to the Anthropic client explicitly: left out, the SDK would follow ANTHROPIC_BASE_URL and
