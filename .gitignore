@@ -23,8 +23,10 @@ var/
 # Per-call latency logs (no speech, but local to each machine)
 logs/
 
-# Claude Code personal settings
-.claude/settings.local.json
+# Local working notes and settings, kept on each machine
+CLAUDE.md
+CLAUDE.local.md
+.claude/
 
 # OS and editors
 .DS_Store
