@@ -11,7 +11,7 @@ name = "Le Peigne Lunaire"
 fictional = true
 timezone = "Europe/Paris"
 # Spoken word for word when a call starts. Its first sentence must say that the caller is
-# talking to an AI (CLAUDE.md rule 1): src/voice_agent/salon.py refuses the file otherwise.
+# talking to an AI (project rules, rule 1): src/voice_agent/salon.py refuses the file otherwise.
 greeting = "Bonjour, vous parlez à une intelligence artificielle, l'assistant vocal du Peigne Lunaire, un salon de coiffure fictif. Que puis-je faire pour vous ?"
 out_of_scope_topics = ["santé", "juridique", "paiement"]
 # Practical advice before an appointment. (Up here because a key written after a [table] header

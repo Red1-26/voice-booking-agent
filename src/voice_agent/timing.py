@@ -1,4 +1,4 @@
-"""Per-turn latency: the five stage timestamps of CLAUDE.md, written as JSON lines.
+"""Per-turn latency: the five stage timestamps of the project rules, written as JSON lines.
 
 For every turn the agent answers, one line records when each stage happened:
 

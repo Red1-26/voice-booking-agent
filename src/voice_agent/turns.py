@@ -7,7 +7,7 @@ only start on words. While the agent is talking, it takes two words that are not
 it is silent, any word starts the turn, since "oui" is then an answer.
 
 Until the greeting has been heard in full, the caller is muted: the AI disclosure in its first
-sentence always gets through (CLAUDE.md, rule 1).
+sentence always gets through (project rules, rule 1).
 """
 
 from __future__ import annotations

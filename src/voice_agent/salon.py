@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 DEFAULT_SALON_PATH = Path(__file__).resolve().parents[2] / "data" / "salon.toml"
 
 # The greeting's first sentence must tell callers they are talking to an AI (EU AI Act,
-# Article 50; CLAUDE.md rule 1).
+# Article 50; project rules, rule 1).
 AI_DISCLOSURE = "intelligence artificielle"
 
 # A sentence ends at . ! ? or … followed by a space. French puts a space *before* ? and !, so
@@ -33,7 +33,7 @@ _ID_PATTERN = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 
 # The salon is fictional: it has no address, phone number, email or website, and the agent says so
 # when asked. These catch the usual written forms of such details, so that none slips into the
-# salon file (CLAUDE.md rule 4 also forbids real phone numbers anywhere in the repo).
+# salon file (project rules, rule 4, also forbids real phone numbers anywhere in the repo).
 _CONTACT_DETAILS: Final = {
     # Eight digits or more, maybe after a +, maybe split by spaces, dots or dashes.
     "phone number": re.compile(r"\+?\d(?:[ .\-]?\d){7,}"),
