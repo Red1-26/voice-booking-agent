@@ -12,7 +12,7 @@ dependencies = [
     "fastapi>=0.115,<1",
     # The real-time pipeline (ADR-0001), with its Anthropic and Deepgram services. Pinned to the
     # minor version whose API was checked against the installed source.
-    "pipecat-ai[anthropic,deepgram]~=1.17.0",
+    "pipecat-ai[anthropic,deepgram]>=1.17,<1.19",
     "pydantic>=2.7",
     # reads .env into the settings without exporting it to os.environ
     "pydantic-settings>=2.16",
